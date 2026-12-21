@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="refresh" content="60">
 <title>الاتحاد × الشباب — مباشر</title>
 <meta name="theme-color" content="#0e0f11">
 <meta property="og:type" content="website">
 <meta property="og:title" content="الاتحاد × الشباب — مباشر">
 <meta property="og:description" content="تغطية نصية لحظة بلحظة: النتيجة، الدقيقة، والأهداف.">
-<meta property="og:url" content="https://ahmed-live.surge.sh/">
+<meta property="og:url" content="https://kazionat-tanta.github.io/live/">
 <style>
   :root{
     --bg:#0e0f11; --panel:#15171a; --panel2:#191c20;
@@ -73,40 +72,83 @@
 <body>
 <nav>
   <a href="https://ahmed-salama.surge.sh/">‹ السلاسل</a>
-  <span class="brand">الدوري السعودي</span>
+  <span class="brand" id="navcomp">الدوري السعودي</span>
 </nav>
 <div class="wrap">
   <section class="hero">
     <div class="topline">
-      <span class="live"><i></i>مباشر</span>
-      <span>الدوري السعودي</span>
+      <span id="badge"></span>
+      <span id="comp">الدوري السعودي</span>
     </div>
     <div class="score">
-      <div class="team">الاتحاد</div>
-      <div><div class="num">1<span>-</span>1</div><span class="min">23&#x27;</span></div>
-      <div class="team">الشباب</div>
+      <div class="team" id="home">الاتحاد</div>
+      <div><div class="num" id="score"></div><span class="min" id="min"></span></div>
+      <div class="team" id="away">الشباب</div>
     </div>
-    <div class="meta">
-      <span><b>بداية:</b> ٧:٠٠ م</span>
-      <span><b>الحالة:</b> الشوط الأول</span>
-      <span><b>الملعب:</b> ملعب الأمير عبدالله الفيصل</span>
-    </div>
+    <div class="meta" id="meta"></div>
   </section>
 
   <h2 class="sec">أحداث الماتش</h2>
-  <ul class="events">
-<li class="ev"><span class="ev-min">13&#x27;</span><span class="ev-ico" style="color:#e8b54a">⚽</span><span class="ev-txt">هدف — ستيفن بيرغفين<span class="ev-team">الاتحاد</span></span></li>
-<li class="ev"><span class="ev-min">4&#x27;</span><span class="ev-ico" style="color:#e8b54a">⚽</span><span class="ev-txt">هدف — جوش براونهيل<span class="ev-team">الشباب</span></span></li>
-  </ul>
+  <ul class="events" id="events"><li class="ev empty">…</li></ul>
 
-  <section class="others"><h2>ماتشات شغالة كمان</h2><ul><li>طرابزون سبور 0-0 كوجالي سبور — 23&#x27;</li></ul></section>
+  <div id="othersbox"></div>
 
-  <p class="stamp">آخر تحديث: <b>7:24 م</b><br>الصفحة بتتحدّث كل ٥ دقايق تلقائيًا.</p>
+  <p class="stamp">آخر تحديث: <b id="updated">…</b><br>الصفحة بتتحدّث لوحدها كل دقيقة، والتغطية كل ٥ دقايق.</p>
 
   <footer>
     تغطية نصية فقط — مفيش صور أو لقطات بث من أي قناة.<br>
     الأحداث والنتيجة من بيانات ESPN العامة. الصفحة تجربة على منصة أحمد سلامه.
   </footer>
 </div>
+<script id="bootstrap" type="application/json">{"match": {"competition": "الدوري السعودي", "home": "الاتحاد", "away": "الشباب", "home_score": "1", "away_score": "1", "minute": "23'", "status": "الشوط الأول", "kickoff": "٧:٠٠ م", "venue": "ملعب الأمير عبدالله الفيصل"}, "live": true, "events": [{"minute": "13'", "type": "goal", "text": "هدف — ستيفن بيرغفين", "team": "الاتحاد"}, {"minute": "4'", "type": "goal", "text": "هدف — جوش براونهيل", "team": "الشباب"}], "others": [{"text": "طرابزون سبور 0-0 كوجالي سبور — 23'"}], "updated": "7:24 م"}</script>
+<script>
+const ICON = {goal:["⚽","#e8b54a"], yellow:["▮","#e0c04a"], red:["▮","#e04b3a"],
+              sub:["⇄","#7f9db3"], var:["◈","#9b8fd0"], info:["•","#97968f"]};
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(st){
+  const m = st.match || {};
+  document.title = (m.home||"") + " × " + (m.away||"") + " — مباشر";
+  document.getElementById("navcomp").textContent = m.competition || "";
+  document.getElementById("comp").textContent = m.competition || "";
+  document.getElementById("home").textContent = m.home || "";
+  document.getElementById("away").textContent = m.away || "";
+  document.getElementById("score").innerHTML = esc(m.home_score) + '<span>-</span>' + esc(m.away_score);
+  document.getElementById("min").textContent = st.live ? (m.minute || "") : "";
+  document.getElementById("badge").innerHTML = st.live
+    ? '<span class="live"><i></i>مباشر</span>'
+    : '<span class="soon">' + esc(m.status || "") + '</span>';
+  const meta = [];
+  if (m.kickoff) meta.push('<span><b>بداية:</b> ' + esc(m.kickoff) + '</span>');
+  if (m.status) meta.push('<span><b>الحالة:</b> ' + esc(m.status) + '</span>');
+  if (m.venue) meta.push('<span><b>الملعب:</b> ' + esc(m.venue) + '</span>');
+  document.getElementById("meta").innerHTML = meta.join("");
+  const evs = st.events || [];
+  document.getElementById("events").innerHTML = evs.length ? evs.map(e => {
+    const [ico, col] = ICON[e.type] || ICON.info;
+    return '<li class="ev"><span class="ev-min">' + esc(e.minute) + '</span>' +
+      '<span class="ev-ico" style="color:' + col + '">' + ico + '</span>' +
+      '<span class="ev-txt">' + esc(e.text) +
+      (e.team ? '<span class="ev-team">' + esc(e.team) + '</span>' : '') + '</span></li>';
+  }).join("") : '<li class="ev empty">لسه مفيش أحداث مسجّلة.</li>';
+  const others = st.others || [];
+  document.getElementById("othersbox").innerHTML = others.length
+    ? '<section class="others"><h2>ماتشات شغالة كمان</h2><ul>' +
+      others.map(o => '<li>' + esc(o.text) + '</li>').join("") + '</ul></section>'
+    : "";
+  document.getElementById("updated").textContent = st.updated || "";
+}
+
+render(JSON.parse(document.getElementById("bootstrap").textContent));
+
+async function tick(){
+  try{
+    const r = await fetch("data.json?v=" + Date.now(), {cache: "no-store"});
+    if (r.ok) render(await r.json());
+  }catch(e){}
+}
+setInterval(tick, 60000);
+setTimeout(tick, 3000);
+</script>
 </body>
 </html>
